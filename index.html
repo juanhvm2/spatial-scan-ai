@@ -3990,6 +3990,38 @@ async function seedIfNeeded(){
     setTimeout(()=>{$('#boot').classList.add('off');route()},1500);
   }
 })();
+  <script>
+/* PARCHE SPATIAL SCAN AI — arregla "t is not defined". No borrar. */
+(function(){
+  var T={habitacion:{h:2.6,area:14,maxD:8},casa:{h:2.6,area:80,maxD:12},
+         oficina:{h:2.8,area:45,maxD:12},local:{h:3.2,area:60,maxD:14},
+         edificio:{h:3,area:200,maxD:25},exterior:{h:4,area:150,maxD:30},
+         otro:{h:3,area:30,maxD:12}};
+  window.t=T.otro;
+  function leer(){
+    try{
+      var rq=indexedDB.open('spatial-scan-ai',1);
+      rq.onsuccess=function(){
+        var db=rq.result;
+        if(!db.objectStoreNames.contains('projects')){db.close();return}
+        var g=db.transaction('projects').objectStore('projects').getAll();
+        g.onsuccess=function(){
+          var ps=(g.result||[]).sort(function(a,b){return (b.updated||0)-(a.updated||0)});
+          var p=null;
+          for(var i=0;i<ps.length;i++){if(ps[i].status==='procesando'){p=ps[i];break}}
+          if(!p)p=ps[0];
+          if(p&&T[p.type])window.t=T[p.type];
+          db.close();
+        };
+      };
+    }catch(e){}
+  }
+  window.addEventListener('hashchange',function(){
+    if(location.hash.indexOf('process')>=0){leer();setTimeout(leer,700);setTimeout(leer,1500);}
+  });
+  leer();
+})();
+</script>
 </script>
 </body>
 </html>
