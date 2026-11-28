@@ -2406,6 +2406,17 @@ async function pipelineSilent(p){
  }catch(e){console.error(e);$('#bootmsg').textContent='Error: '+e.message;
   setTimeout(()=>{$('#boot').classList.add('off');route()},1500)}
 })();
+ <script>
+/* PARCHE IndexedDB: corrige modo de transacción inválido. No borrar. */
+(function(){
+  if(typeof IDBDatabase==='undefined')return;
+  var orig=IDBDatabase.prototype.transaction;
+  IDBDatabase.prototype.transaction=function(stores,mode){
+    if(mode==='delete')mode='readwrite';
+    return orig.call(this,stores,mode);
+  };
+})();
+</script>
 </script>
 </body>
 </html>
